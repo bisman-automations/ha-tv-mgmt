@@ -24,6 +24,22 @@ def _version() -> str:
     return manifest.get("version", "0")
 
 
+def static_paths(config: type) -> list:
+    """The panel's folder, with the AirPlay videos served on their own.
+
+    Browsers may keep the panel script: its URL carries the version, so an
+    update loads the new one. The AirPlay videos keep the URLs the Apple TV
+    is given (no version), so they are served without cache headers. The web
+    server matches the longest path first, so theirs wins over the folder.
+    """
+    return [
+        config(
+            f"{STATIC_URL}/airplay", str(FRONTEND_DIR / "airplay"), cache_headers=False
+        ),
+        config(STATIC_URL, str(FRONTEND_DIR), cache_headers=True),
+    ]
+
+
 async def async_register_panel(hass: HomeAssistant, *, update: bool = False) -> None:
     """Add the sidebar entry. Needs the frontend, which every real install has.
 
@@ -50,9 +66,7 @@ async def async_register_panel(hass: HomeAssistant, *, update: bool = False) -> 
     else:
         version = await hass.async_add_executor_job(_version)
         hass.data[f"{_REGISTERED}_version"] = version
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
-        )
+        await hass.http.async_register_static_paths(static_paths(StaticPathConfig))
     version = hass.data[f"{_REGISTERED}_version"]
     await panel_custom.async_register_panel(
         hass,

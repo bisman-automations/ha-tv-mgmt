@@ -171,3 +171,25 @@ async def test_panel_registered_when_frontend_loaded(hass: HomeAssistant) -> Non
     assert kwargs["frontend_url_path"] == "tv-mgmt"
     assert kwargs["require_admin"] is True
     assert kwargs["module_url"].startswith("/tv_mgmt_static/tv-mgmt-panel.js?v=")
+
+
+async def test_panel_script_cached_airplay_videos_not(
+    hass: HomeAssistant, hass_client_no_auth
+) -> None:
+    """Browsers may keep the panel script, whose URL carries the version, but
+    the AirPlay videos keep version-free URLs, so they get no cache headers."""
+    from custom_components.tv_mgmt import panel
+    from homeassistant.components.http import StaticPathConfig
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "http", {})
+    await hass.http.async_register_static_paths(panel.static_paths(StaticPathConfig))
+    client = await hass_client_no_auth()
+
+    script = await client.get("/tv_mgmt_static/tv-mgmt-panel.js?v=1")
+    assert script.status == 200
+    assert "max-age" in script.headers.get("Cache-Control", "")
+
+    video = await client.get("/tv_mgmt_static/airplay/left-5.mp4")
+    assert video.status == 200
+    assert "max-age" not in video.headers.get("Cache-Control", "")

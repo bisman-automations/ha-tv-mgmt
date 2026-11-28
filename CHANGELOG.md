@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.5] - 2026-11-28
+
+### Changed
+
+- **The sidebar app opens faster.** Your browser now keeps the TV Mgmt app's script instead of downloading it again every time you open it. After an update it loads the new one. The AirPlay message videos are still fetched fresh each time, so the Apple TV always shows the current ones.
+
 ## [1.22.4] - 2026-11-21
 
 ### Changed
@@ -547,6 +553,7 @@ Existing profiles upgrade automatically. Their input-lock settings, entity IDs a
 - **Blocked switches** sensor with the last blocked input and time.
 - `tv_mgmt_blocked` event fired on every block, for automations.
 
+[1.22.5]: https://github.com/bisman-automations/ha-tv-mgmt/compare/v1.22.4...v1.22.5
 [1.22.4]: https://github.com/bisman-automations/ha-tv-mgmt/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/bisman-automations/ha-tv-mgmt/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/bisman-automations/ha-tv-mgmt/compare/v1.22.1...v1.22.2
